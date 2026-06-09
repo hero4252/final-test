@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>영문법 소속 & 어휘 뜻 5지선다 무한 랜덤 모의고사</title>
+    <style>
+        /* 모바일 터치 및 가독성 최적화 UI 스타일 */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background-color: #0d1117;
+            color: #c9d1d9;
+            line-height: 1.5;
+            padding: 12px;
+        }
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: #161b22;
+            padding: 16px 12px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        h1 {
+            font-size: 1.25rem;
+            color: #58a6ff;
+            text-align: center;
+            margin-bottom: 6px;
+        }
+        .subtitle {
+            font-size: 0.8rem;
+            text-align: center;
+            color: #8b949e;
+            margin-bottom: 16px;
+        }
+        .setup-box {
+            background: #21262d;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #30363d;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        select {
+            width: 100%;
+            padding: 12px;
+            background: #0d1117;
+            color: #c9d1d9;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            margin-bottom: 14px;
+            outline: none;
+        }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background-color: #238636;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .btn:active { background-color: #2ea043; }
+        .quiz-section { display: none; }
+        .question-card {
+            background: #21262d;
+            border: 1px solid #30363d;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+        }
+        .q-number {
+            font-size: 0.75rem;
+            color: #58a6ff;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        .q-text {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #f0f6fc;
+            margin-bottom: 12px;
+            word-break: keep-all;
+        }
+        .options-list { list-style: none; }
+        .option-item { margin-bottom: 6px; }
+        .option-label {
+            display: flex;
+            align-items: center;
+            background: #161b22;
+            border: 1px solid #30363d;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+        input[type="radio"] {
+            margin-right: 8px;
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            accent-color: #58a6ff;
+        }
+        .feedback {
+            margin-top: 8px;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            display: none;
+            line-height: 1.4;
+            word-break: keep-all;
+        }
+        .feedback.correct {
+            background: rgba(46, 160, 67, 0.15);
+            border: 1px solid #238636;
+            color: #56d364;
+        }
+        .feedback.incorrect {
+            background: rgba(248, 81, 73, 0.15);
+            border: 1px solid #f85149;
+            color: #ff7b72;
+        }
+        .explanation { margin-top: 4px; color: #8b949e; border-top: 1px dashed #444; padding-top: 4px; }
+        .explanation strong { color: #f0f6fc; }
+        .result-box {
+            display: none;
+            background: #21262d;
+            border: 1px solid #30363d;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+        .score-text { font-size: 1.3rem; font-weight: bold; color: #58a6ff; margin-bottom: 4px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📝 스마트 실전 혼합 모의고사</h1>
+    <div class="subtitle">문법 분류 & 어휘 뜻풀이 무한 랜덤 매칭</div>
+
+    <div id="setup-area" class="setup-box">
+        <label for="quiz-count">📊 출제 문항 수 선택</label>
+        <select id="quiz-count">
+            <option value="10">10 문제 풀기</option>
+            <option value="20">20 문제 풀기</option>
+            <option value="50">50 문제 풀기</option>
+            <option value="all">전체문항 풀기 (104문제)</option>
+        </select>
+
+        <button class="btn" onclick="startQuiz()">⚡ 5지선다 랜덤 시험 시작</button>
+    </div>
+
+    <div id="quiz-area" class="quiz-section">
+        <div id="questions-container"></div>
+        <button id="submit-btn" class="btn" style="background-color: #1f6feb;" onclick="gradeQuiz()">✔️ 정답 제출 및 채점하기</button>
+    </div>
+
+    <div id="result-area" class="result-box">
+        <div class="score-text" id="final-score">0점</div>
+        <p id="final-comment" style="color: #8b949e; margin-bottom: 12px; font-size: 0.85rem;"></p>
+        <button class="btn" onclick="resetQuiz()">🔄 다시 풀기 (새로운 문제 섞기)</button>
+    </div>
+</div>
+
+<script>
+const themeNames = {
+    gerund: "동명사를 취하는 동사",
+    infinitive: "To 부정사를 취하는 동사",
+    conjunction: "접속사",
+    adj_adverb: "접속부사",
+    preposition: "전치사"
+};
+
+// PDF 원본 데이터베이스 수집 및 교정 테이블 완벽 세팅
+const db = [
+    /* 1. 동명사 목적어 집합 (64개) */
+    {word: "mind", type: "gerund", mean: "언짢아 하다, 꺼려하다", comment: "부정적이거나 꺼리는 성향의 표현으로 동명사구 목적어와 궁합이 맞습니다."},
+    {word: "risk", type: "gerund", mean: "위험을 무릅쓰다", comment: "위험 감수 행동을 기술하므로 구체적 동작인 동명사 목적어를 씁니다."},
+    {word: "recommend", type: "gerund", mean: "추천하다", comment: "행동을 권고하는 성격이 짙어 동명사를 목적어로 동반합니다."},
+    {word: "resist", type: "gerund", mean: "참다, 저항하다", comment: "행위를 거부하거나 저항하여 중단·방어하는 성향의 동명사 결합 동사입니다."},
+    {word: "tolerate", type: "gerund", mean: "용인하다, 참다", comment: "이미 처해 있는 상황이나 행동을 참는 맥락에서 동명사와 짝을 이룹니다."},
+    {word: "appreciate", type: "gerund", mean: "인정하다, 감사하다", comment: "기왕에 처리된 사실관계에 대한 감상이므로 과거형 성격의 동명사를 취합니다."},
+    {word: "avoid", type: "gerund", mean: "회피하다", comment: "직접 동작에 대한 회피와 탈피를 의미하여 동명사만을 가집니다."},
+    {word: "anticipate", type: "gerund", mean: "기대하다, 예상하다", comment: "다가올 일을 미리 마음속으로 시뮬레이션하는 흐름으로 동명사를 씁니다."},
+    {word: "conceder", type: "gerund", mean: "[원문 오타: conceder] → 고려하다(consider)", comment: "원문은 오타이며 동명사를 목적어로 가질 때는 consider(~를 고려하다)를 뜻합니다."},
+    {word: "dread", type: "gerund", mean: "두려워하다", comment: "마주할 부정적 상황에 대한 기피 감정이므로 동명사를 목적어로 취합니다."},
+    {word: "dislike", type: "gerund", mean: "싫어하다", comment: "거부감을 표출하는 부정 성향을 담아 목적어 자리에 동명사가 옵니다."},
+    {word: "evade", type: "gerund", mean: "회피하다", comment: "의무나 책임을 교묘히 모면하므로 동명사만 결합 가능합니다."},
+    {word: "enjoy", type: "gerund", mean: "즐기다", comment: "현재 활성화되어 즐기는 행위 자체를 뜻해 동명사를 취합니다."},
+    {word: "imagine", type: "gerund", mean: "상상하다", comment: "구체적 모션이나 장면을 머릿속에 투영하여 동명사와 어울립니다."},
+    {word: "involve", type: "gerund", mean: "수반하다, 포함하다", comment: "과정 속에 특정 동작을 내포하므로 동명사 목적어가 필수적입니다."},
+    {word: "justify", type: "gerund", mean: "정당화하다", comment: "특정 행위가 합당했음을 증명하므로 구체적 행위인 동명사를 취합니다."},
+    {word: "keep", type: "gerund", mean: "계속하다", comment: "지속해서 작동 중인 동작의 유지를 의미해 동명사 고정입니다."},
+    {word: "practice", type: "gerund", mean: "연습하다", comment: "행동의 반복 숙달과 루틴을 나타내므로 동명사가 맞습니다."},
+    {word: "prohibit", type: "gerund", mean: "금지하다", comment: "행동 반경의 억제와 강제 차단을 의미해 동작 동명사가 적합합니다."},
+    {word: "postpone", type: "gerund", mean: "연기하다", comment: "진행 스케줄을 잠정 중단하고 미루므로 동명사 목적어를 씁니다."},
+    {word: "stop", type: "gerund", mean: "멈추다", comment: "하던 행동을 전면 그만둔다는 조치를 의미할 때는 동명사만 목적어가 됩니다."},
+    {word: "quit", type: "gerund", mean: "그만두다", comment: "동작의 완전한 이탈과 중단이므로 동명사를 필수로 동반합니다."},
+    {word: "suggest", type: "gerund", mean: "제안하다", comment: "상대에게 행동의 안건을 제기하므로 동명사구를 목적어로 택합니다."},
+    {word: "cease", type: "gerund", mean: "멈추다", comment: "작동 흐름의 끝맺음을 고하는 종결 동사라 동명사와 결합합니다."},
+    {word: "take up", type: "gerund", mean: "취하다, 시작하다", comment: "특정 취미나 행위를 거두어 착수함을 의미해 동명사를 동반합니다."},
+    {word: "find", type: "gerund", mean: "발견하다, 알게 되다", comment: "경험적 결과론을 통해 실태를 발견하므로 동명사 목적어가 결합됩니다."},
+    {word: "overcome", type: "gerund", mean: "극복하다", comment: "눈앞의 난관을 동작으로 통과해 이겨내므로 동명사가 뒤를 잇습니다."},
+    {word: "favor", type: "gerund", mean: "선호하다, 지지하다", comment: "호감을 갖고 지지하는 동작을 가리켜 목적어 자리에 동명사를 씁니다."},
+    {word: "beat", type: "gerund", mean: "이기다", comment: "상대방의 행동을 제압하고 우위를 점하므로 동작 동명사가 따라옵니다."},
+    {word: "conduct", type: "gerund", mean: "수행하다", comment: "기획에 맞추어 업무나 실험을 실무 조작하므로 동명사를 목적어로 둡니다."},
+    {word: "recall", type: "gerund", mean: "기억해내다", comment: "기왕에 거쳐온 과거의 팩트를 기억해내므로 동명사가 합당합니다."},
+    {word: "defer", type: "gerund", mean: "유보하다, 미루다", comment: "일정이나 판단의 연기를 의미해 유예형 동명사를 수반합니다."},
+    {word: "experience", type: "gerund", mean: "경험하다", comment: "과거에 접촉하고 겪어낸 실제 동작을 뜻해 동명사가 결합합니다."},
+    {word: "advocate", type: "gerund", mean: "옹호하다", comment: "사상이나 대외적 행위를 지지하므로 동명사구가 연동됩니다."},
+    {word: "entail", type: "gerund", mean: "수반하다", comment: "필연적인 인과 관계로 대가를 강제 수반하므로 동명사 고정입니다."},
+    {word: "allow", type: "gerund", mean: "허용하다", comment: "3형식의 다이렉트 타동사 목적어로 활용할 때는 동명사구만 취합니다."},
+    {word: "promote", type: "gerund", mean: "촉진하다, 홍보하다", comment: "가치나 마케팅 활동을 증진하므로 동명사 목적어와 결합합니다."},
+    {word: "encourage", type: "gerund", mean: "장려하다", comment: "3형식에서 일반적인 행위 권장의 대상은 동명사로 귀결됩니다."},
+    {word: "discourage", type: "gerund", mean: "말리다, 낙담시키다", comment: "예방과 제지의 뉘앙스를 품어 행위를 가로막는 동명사가 배치됩니다."},
+    {word: "resent", type: "gerund", mean: "분하게 여기다", comment: "이미 과거에 성립된 괘씸한 일을 두고 분노하므로 동명사를 이끕니다."},
+    {word: "admit", type: "gerund", mean: "인정하다", comment: "기왕에 발생했던 과실이나 사실을 수용하므로 동명사가 정답입니다."},
+    {word: "delay", type: "gerund", mean: "연기하다, 미루다", comment: "업무나 동작의 집행 연기를 뜻하므로 동명사 목적어가 이어집니다."},
+    {word: "prevent", type: "gerund", mean: "예방하다, 막다", comment: "불상사를 미연에 방지하여 단절하므로 동명사 형태와 어울립니다."},
+    {word: "give up", type: "gerund", mean: "포기하다", comment: "지속하던 동작을 전면 포기하고 손을 떼므로 목적어는 동명사 고정입니다."},
+    {word: "perform", type: "gerund", mean: "수행하다", comment: "계획 실무를 작동하는 구체적 동작이라 동명사를 활용합니다."},
+    {word: "adore", type: "gerund", mean: "[원문 표기: 좋아하다] → 아주 좋아하다", comment: "강한 정서적 만족 상태를 가리키며 목적어 자리에 동명사가 붙습니다."},
+    {word: "permit", type: "gerund", mean: "허가하다", comment: "allow처럼 3형식 타동사 단독 목적어 자리에는 동명사구가 우선합니다."},
+    {word: "discuss", type: "gerund", mean: "토론하다", comment: "현안이나 이미 발제된 대상을 조율하므로 동명사 목적어만 가집니다."},
+    {word: "mention", type: "gerund", mean: "언급하다", comment: "가볍게 안건을 말하는 사실 관계 흐름이라 동명사가 연동됩니다."},
+    {word: "report", type: "gerund", mean: "보고하다", comment: "이미 완료되었거나 수집된 사항을 보고하므로 동명사가 따라옵니다."},
+    {word: "depict", type: "gerund", mean: "묘사하다", comment: "특정 모션의 상태를 스케치해 주므로 진행 성향의 동명사를 씁니다."},
+    {word: "fear", type: "gerund", mean: "두려워하다", comment: "직면하게 될 행위에 대한 본능적 기피라 동명사 결합이 매끄럽습니다."},
+    {word: "disclose", type: "gerund", mean: "폭로하다, 드러내다", comment: "숨겨진 팩트를 투명하게 꺼내는 뜻이라 동명사가 합당합니다."},
+    {word: "finish", type: "gerund", mean: "끝내다", comment: "연속되던 행동의 고리를 마감하는 종결 동사라 동명사 필수입니다."},
+    {word: "deny", type: "gerund", mean: "부인하다", comment: "과거 행위 의혹에 대해 아니라고 선을 그으므로 동명사가 맞습니다."},
+    {word: "approve", type: "gerund", mean: "승인하다", comment: "특정 행동 안건에 서명을 주는 찬성 취지라 동명사를 이끕니다."},
+    {word: "require", type: "gerund", mean: "요구하다", comment: "3형식의 다이렉트 사물 목적어로 취할 때는 동명사구를 결합합니다."},
+    {word: "advise", type: "gerund", mean: "조언하다", comment: "5형식이 아닌 3형식으로 조언 대상을 타겟팅할 때는 동명사가 옵니다."},
+    {word: "regard", type: "gerund", mean: "간주하다, 여기다", comment: "행동 양식을 간주하고 판단하는 문맥에서 동명사 구조가 동반됩니다."},
+    {word: "contemplate", type: "gerund", mean: "숙고하다", comment: "내면으로 기획을 깊이 시뮬레이션하므로 동명사 전용 목적어 동사입니다."},
+    {word: "acknowledge", type: "gerund", mean: "인정하다", comment: "이미 발생한 지위나 과실을 수용하므로 동명사가 적합합니다."},
+    {word: "support", type: "gerund", mean: "지지하다", comment: "물리적·심리적 행위에 동조하여 목적어 자리에 동명사를 주로 씁니다."},
+    {word: "discontinue", type: "gerund", mean: "중단하다", comment: "지속성 동작을 전면 차단해 정지시키는 중단 동사라 동명사가 맞습니다."},
+    {word: "limit", type: "gerund", mean: "제한하다", comment: "틀 안에 행동을 제한하고 통제하므로 동명사구가 밀착됩니다."},
+
+    /* 2. To부정사 목적어 집합 (25개) */
+    {word: "appear", type: "infinitive", mean: "~인 것처럼 보이다", comment: "앞으로 그렇게 전개될 것 같다는 주관적 미래 추측으로 to부정사를 선택합니다."},
+    {word: "allow", type: "infinitive", mean: "허용하다", comment: "5형식 문형([allow + 목적어 + to-V])의 목적격 보어 자리에 to부정사를 취합니다."},
+    {word: "agree", type: "infinitive", mean: "동의하다", comment: "향후 제시될 동의안이나 약속에 찬성하므로 to부정사와 호환됩니다."},
+    {word: "attempt", type: "infinitive", mean: "시도하다", comment: "미지의 해결 과제를 향해 전진하는 도전이라 미래 지향형 to부정사가 옵니다."},
+    {word: "cause", type: "infinitive", mean: "야기하다", comment: "결과적으로 특정 행위를 이끌어 내는 5형식 유발 보어 자리에 to부정사를 결합합니다."},
+    {word: "decide", type: "infinitive", mean: "결정하다", comment: "의결을 마친 뒤 미래에 실행할 조치를 뜻하므로 to부정사가 정답입니다."},
+    {word: "demand", type: "infinitive", mean: "요구하다", comment: "상대에게 향후 조치를 요구하고 청구하므로 미래 지향형 to부정사를 씁니다."},
+    {word: "expect", type: "infinitive", mean: "기대하다, 예상하다", comment: "다가올 일을 설레며 기다려 목적어로 미래 성향인 to부정사가 필수적입니다."},
+    {word: "hope", type: "infinitive", mean: "희망하다", comment: "아직 달성되지 않은 미래의 바램을 가리켜 약속의 코드인 to부정사를 씁니다."},
+    {word: "incline", type: "infinitive", mean: "경향이 생기게 하다", comment: "마음의 기울기가 특정 실행 방향으로 가닿는 유도라 to부정사가 결합합니다."},
+    {word: "intend", type: "infinitive", mean: "[원문 오기: 계획이다] → ~할 계획이다, 의도하다", comment: "내면에 포부와 기획을 품고 미래를 조준하므로 to부정사 목적어가 필적합니다."},
+    {word: "make sure", type: "infinitive", mean: "반드시 ~하다, 확인하다", comment: "완벽한 처리를 보증하고 확인하므로 통상 to부정사 연어를 이룹니다."},
+    {word: "opt", type: "infinitive", mean: "선택하다", comment: "여러 노선 중 미래에 실행할 대안을 고르는 결심이라 to부정사를 씁니다."},
+    {word: "offer", type: "infinitive", mean: "제안하다", comment: "앞으로 제공할 호의적 조치를 건네는 흐름이므로 to부정사와 조화됩니다."},
+    {word: "project", type: "infinitive", mean: "예상하다, 계획하다", comment: "미래 시점을 향해 투사하고 기획하므로 to부정사를 목적어로 수반합니다."},
+    {word: "plan", type: "infinitive", mean: "계획하다", comment: "미래의 타임라인을 정밀 설계하여 결정하므로 대표적인 to부정사 동사입니다."},
+    {word: "prepare", type: "infinitive", mean: "준비하다", comment: "나중에 벌어질 상황에 채비를 장착하는 일이라 to부정사를 유도합니다."},
+    {word: "promise", type: "infinitive", mean: "약속하다", comment: "신용을 걸고 먼 미래의 조치를 서약하므로 당연히 to부정사 고정입니다."},
+    {word: "pretend", type: "infinitive", mean: "[원문 오기: 인 척하다] → ~인 척하다", comment: "가상의 모션을 연출하여 임시 가장하는 특성상 to부정사를 목적어로 삼습니다."},
+    {word: "require", type: "infinitive", mean: "요구하다", comment: "5형식 문형에서 상대에게 의무 행동을 요구할 때 목적보어로 to부정사를 배치합니다."},
+    {word: "remind", type: "infinitive", mean: "상기시키다", comment: "대상에게 잊지 말고 해야 할 행동 의무를 각인시켜 보어 자리에 to부정사를 둡니다."},
+    {word: "stand", type: "infinitive", mean: "할 모양이다", comment: "미래의 가능성 세력이나 처지를 함축하여 to부정사 결합 연어를 형성합니다."},
+    {word: "tend", type: "infinitive", mean: "경향이 있다", comment: "상습적인 행동 방식으로 흘러가는 성향을 유도해 to부정사가 매칭됩니다."},
+    {word: "hesitate", type: "infinitive", mean: "주저하다", comment: "다가오는 실천의 턱밑에서 주저하고 망설이는 내면이라 to부정사가 자연스럽습니다."},
+    {word: "vow", type: "infinitive", mean: "맹세하다", comment: "의지를 걸고 훗날의 행동 약속을 천명하므로 당연히 to부정사를 가집니다."},
+
+    /* 3. 접속사 집합 (12개) */
+    {word: "no matter how", type: "conjunction", mean: "아무리~해도", comment: "양보의 부사절 접속사로 뒤에 주어+동사의 문장(절) 구조를 수반합니다."},
+    {word: "unless", type: "conjunction", mean: "만약~이 아니라면", comment: "부정 조건을 수반하는 조건 부사절 접속사로 'if~not'과 상통합니다."},
+    {word: "once", type: "conjunction", mean: "일단 ~하면", comment: "선행 조건의 작동 완료를 상정하는 시간 부사절 접속사입니다."},
+    {word: "whenever", type: "conjunction", mean: "[원문 오타: 할때마다] → ~할 때마다", comment: "시간적 주기와 빈도 패턴을 처리하는 시간 부사절 접속사입니다."},
+    {word: "so that", type: "conjunction", mean: "[원문 뜻오류: 야기하다] → ~하기 위해서, 그 결과 ~하다", comment: "원문 뜻 오류를 교정해야 하며 목적이나 결과를 이어주는 부사절 접속사입니다."},
+    {word: "as if", type: "conjunction", mean: "마치 ~인 것처럼", comment: "비유적이거나 가상 상태의 문장을 뒤에 이끄는 가정 부사절 접속사입니다."},
+    {word: "now that", type: "conjunction", mean: "~이기 때문에", comment: "기정사실화된 배경을 근거 사유로 투입할 때 쓰는 이유 부사절 접속사입니다."},
+    {word: "even if", type: "conjunction", mean: "비록~하더라도", comment: "가정 상황의 장애 요인을 극복하며 문장을 이끄는 양보 부사절 접속사입니다."},
+    {word: "given that", type: "conjunction", mean: "~을 고려하면", comment: "절 앞에 도래하여 지식 환경 요건을 제어해 주는 부사절 접속사입니다."},
+    {word: "as long as", type: "conjunction", mean: "[원문 뜻오류: 경향이 생기게 하다] → ~하는 한", comment: "원문 매칭 오류를 수정해야 하며 범위 조건을 수반하는 부사절 접속사입니다."},
+    {word: "as far as", type: "conjunction", mean: "[원문 뜻오류: 계획이다] → ~하는 한", comment: "원문 매칭 꼬임을 정비해야 하며 지식의 한계 범위를 정의하는 부사절 접속사입니다."},
+    {word: "supposing that", type: "conjunction", mean: "만약~이 라면", comment: "if를 산뜻하게 대체하여 가상의 상상 조건을 절 형태로 받는 부사절 접속사입니다."},
+
+    /* 4. 접속부사 집합 (17개) */
+    {word: "otherwise", type: "adj_adverb", mean: "[원문 오타: 그렇지않으면] → 그렇지 않으면", comment: "앞 사실의 반대 조치를 단독으로 가정해 문맥을 제어하는 문장 독립형 접속부사입니다."},
+    {word: "namely", type: "adj_adverb", mean: "[원문 오타: 다시말해] → 다시 말해, 즉", comment: "동격 구조를 환기시키며 부연 보충 정보를 이끄는 문장 독립형 접속부사입니다."},
+    {word: "after all", type: "adj_adverb", mean: "결국, 어쨌든", comment: "사건의 곡절 끝에 마주한 최종 결론을 유도해 문두를 꾸미는 접속부사입니다."},
+    {word: "neverthless", type: "adj_adverb", mean: "그럼에도 불구하고", comment: "반전의 뉘앙스를 독립 선포하며 문장을 이끄는 문장 독립형 접속부사입니다."},
+    {word: "nonethless", type: "adj_adverb", mean: "그럼에도 불구하고", comment: "nevertheless와 완벽히 호환되어 역접의 반전 구조를 장식하는 독립 접속부사입니다."},
+    {word: "meanwhile", type: "adj_adverb", mean: "그동안에", comment: "동시성 시간대의 타방 상황을 독립 소개할 때 배치하는 접속부사입니다."},
+    {word: "more often than not", type: "adj_adverb", mean: "자주, 대개", comment: "원본 표기와 달리 문장 전체의 빈도 부사 역할을 독립 수행하는 접속부사구입니다."},
+    {word: "as matter of fact", type: "adj_adverb", mean: "사실상", comment: "실제 팩트의 강조를 통해 상황을 환기시키는 독립 접속부사입니다."},
+    {word: "even so", type: "adj_adverb", mean: "그렇다 하더라도", comment: "앞 문장의 가혹함을 수용하되 반전 국면을 이끄는 독립형 접속부사입니다."},
+    {word: "afterward", type: "adj_adverb", mean: "나중에", comment: "타임라인의 사후 전개 상태를 단독 수식해 주는 문장용 접속부사입니다."},
+    {word: "in the first place", type: "adj_adverb", mean: "우선", comment: "논증 전개 시 최우선 순위 기저를 상정하는 문두 유도형 접속부사입니다."},
+    {word: "in the meantime", type: "adj_adverb", mean: "한편", comment: "한 사건 도중 반대편 상황을 대조 조명할 때 분리 삽입하는 접속부사입니다."},
+    {word: "at last", type: "adj_adverb", mean: "마침내", comment: "오랜 대기와 갈망 끝에 달성된 피날레를 수식하는 문장용 접속부사입니다."},
+    {word: "altogether", type: "adj_adverb", mean: "대체로", comment: "전체 국면을 총괄하여 하나로 요약할 때 독립 삽입하는 접속부사입니다."},
+    {word: "all in all", type: "adj_adverb", mean: "결과적으로", comment: "종합 평가의 결론을 전제로 문두에 요약 배치하는 독립형 접속부사입니다."},
+    {word: "hence", type: "adj_adverb", mean: "따라서", comment: "원인 결과에 상응하는 인과적 귀결을 엄격하게 유도하는 격식형 접속부사입니다."},
+    {word: "likewise", type: "adj_adverb", mean: "비슷하게", comment: "유사 전개 사례를 연달아 나열하며 결속도를 높이는 독립 접속부사입니다."},
+
+    /* 5. 전치사 집합 (3개) */
+    {word: "aside from", type: "preposition", mean: "~이외에, ~을 제외하고", comment: "뒤에 문장(절)이 올 수 없으며 오직 목적어 명사/동명사만 취하는 전치사구입니다."},
+    {word: "rather than", type: "preposition", mean: "~보다는", comment: "비교 대상을 수반하여 뒤에 명사나 동명사구를 직접 연결하는 전치사적 표현입니다."},
+    {word: "owing to", type: "preposition", mean: "~때문에", comment: "because of와 완벽히 상통하여 명사 목적어 앞에 사유를 거는 명백한 전치사구입니다."}
+];
+
+let currentQuestions = [];
+
+// 피셔-예이츠 무작위 배열 알고리즘
+function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+function startQuiz() {
+    const countValue = document.getElementById("quiz-count").value;
+    
+    // 전체 데이터를 무작위 셔플
+    let quizPool = shuffle([...db]);
+    
+    let finalCount = countValue === "all" ? quizPool.length : parseInt(countValue);
+    if (finalCount > quizPool.length) finalCount = quizPool.length;
+    
+    currentQuestions = quizPool.slice(0, finalCount);
+    
+    const container = document.getElementById("questions-container");
+    container.innerHTML = "";
+    
+    currentQuestions.forEach((q, index) => {
+        // 50% 확률로 [어형 및 문법 소속 분류 구별 문제] 혹은 [한국어 뜻 매칭 문제]를 완전 랜덤 믹스
+        const isGrammarType = Math.random() > 0.5;
+        
+        let questionText = "";
+        let correctAnswer = "";
+        let choices = [];
+        
+        if (isGrammarType) {
+            // ⚠️ 1. [문법 소속 구별 유형] - 억지스러운 영어 예문 대신 단어 원형의 속성을 직접 추적
+            questionText = `단어 및 중요 표현 [ ${q.word} ]은(는) 파일 내의 5가지 핵심 주제 중 어디에 해당합니까?`;
+            correctAnswer = themeNames[q.type];
+            
+            choices = [
+                "동명사를 취하는 동사",
+                "To 부정사를 취하는 동사",
+                "접속사",
+                "접속부사",
+                "전치사"
+            ];
+            choices = shuffle([...choices]); // 고정된 5대 대분류 이름만 무작위 셔플
+        } else {
+            // ⚠️ 2. [어휘 한글 뜻 매칭 유형] - 단어 본연의 올바른 한국어 정의를 매칭
+            questionText = `어휘 및 중요 표현 [ ${q.word} ]의 가장 올바른 의미(뜻)는 무엇입니까?`;
+            correctAnswer = q.mean;
+            
+            // 프리징 방어 로직: 뜻이 중복되지 않는 고유 오답 뜻 4개 수집
+            let wrongPool = shuffle(db.filter(item => item.mean !== q.mean));
+            let wrongChoices = [];
+            for (let i = 0; i < wrongPool.length; i++) {
+                if (!wrongChoices.includes(wrongPool[i].mean)) {
+                    wrongChoices.push(wrongPool[i].mean);
+                }
+                if (wrongChoices.length === 4) break;
+            }
+            
+            choices = [correctAnswer, ...wrongChoices];
+            choices = shuffle(choices);
+        }
+        
+        q.generatedCorrect = correctAnswer;
+        q.isGrammarQuiz = isGrammarType;
+        
+        const card = document.createElement("div");
+        card.className = "question-card";
+        
+        let choicesHTML = "";
+        choices.forEach((choice, choiceIdx) => {
+            choicesHTML += `
+                <li class="option-item">
+                    <label class="option-label">
+                        <input type="radio" name="question-${index}" value="${choice}">
+                        <span>${choiceIdx + 1}. ${choice}</span>
+                    </label>
+                </li>
+            `;
+        });
+        
+        card.innerHTML = `
+            <div class="q-number">QUESTION ${index + 1}</div>
+            <div class="q-text">${questionText}</div>
+            <ul class="options-list">${choicesHTML}</ul>
+            <div id="feedback-${index}" class="feedback"></div>
+        `;
+        
+        container.appendChild(card);
+    });
+    
+    document.getElementById("setup-area").style.display = "none";
+    document.getElementById("quiz-area").style.display = "block";
+    document.getElementById("result-area").style.display = "none";
+    window.scrollTo(0,0);
+}
+
+function gradeQuiz() {
+    let scoreCount = 0;
+    
+    currentQuestions.forEach((q, index) => {
+        const selected = document.querySelector(`input[name="question-${index}"]:checked`);
+        const feedbackDiv = document.getElementById(`feedback-${index}`);
+        
+        feedbackDiv.style.display = "block";
+        
+        let isCorrect = false;
+        if (selected && selected.value === q.generatedCorrect) {
+            isCorrect = true;
+            scoreCount++;
+        }
+        
+        // 문법적 소속 테마와 세부 어감을 직관적으로 가이드하는 하이브리드 Rationale 구성
+        let dynamicExplanation = "";
+        if (q.isGrammarQuiz) {
+            dynamicExplanation = `[ ${q.word} ]의 정확한 문법 범주는 <strong>'${themeNames[q.type]}'</strong>입니다. (참고 한글 뜻: ${q.mean})`;
+        } else {
+            dynamicExplanation = `[ ${q.word} ]의 올바른 의미는 <strong>'${q.mean}'</strong>이며, 파일 내 <strong>'${themeNames[q.type]}'</strong> 영역에 배치되어 있습니다.`;
+        }
+
+        if (isCorrect) {
+            feedbackDiv.className = "feedback correct";
+            feedbackDiv.innerHTML = `⭕ 정답입니다! 
+                <div class="explanation">💡 <strong>해답 해설:</strong> ${dynamicExplanation}<br>ㆍ${q.comment}</div>`;
+        } else {
+            feedbackDiv.className = "feedback incorrect";
+            feedbackDiv.innerHTML = `❌ 오답입니다. 
+                <div class="explanation">👉 <strong>정답 확인:</strong> <span style="color:#58a6ff; font-weight:bold;">${q.generatedCorrect}</span></div>
+                <div class="explanation" style="border-top:none; padding-top:2px;">💡 <strong>해답 해설:</strong> ${dynamicExplanation}<br>ㆍ${q.comment}</div>`;
+        }
+    });
+    
+    const finalScore = Math.round((scoreCount / currentQuestions.length) * 100);
+    document.getElementById("final-score").innerText = `${finalScore}점`;
+    document.getElementById("final-comment").innerText = `총 ${currentQuestions.length}문항 중 ${scoreCount}문제를 해결하셨습니다.`;
+    
+    document.getElementById("result-area").style.display = "block";
+    document.getElementById("submit-btn").style.display = "none";
+    window.scrollTo(0, document.body.scrollHeight);
+}
+
+function resetQuiz() {
+    document.getElementById("setup-area").style.display = "block";
+    document.getElementById("quiz-area").style.display = "none";
+    document.getElementById("result-area").style.display = "none";
+    document.getElementById("submit-btn").style.display = "block";
+    window.scrollTo(0,0);
+}
+</script>
+
+</body>
+</html>
